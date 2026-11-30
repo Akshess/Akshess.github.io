@@ -47,7 +47,7 @@
 
   /* ---------- train (Indian Railways) ---------- */
   .lane{position:absolute;left:0;right:0;bottom:calc(var(--G)*.42);display:flex;justify-content:center;pointer-events:none;z-index:5}
-  .train{--B:calc(var(--H)*.213);width:min(1100px,100vw - 170px);display:flex;align-items:flex-end;pointer-events:auto;will-change:transform}
+  .train{--B:calc(var(--H)*.213);width:min(820px,100vw - 170px);display:flex;align-items:flex-end;pointer-events:auto;will-change:transform}
   .coach{position:relative;flex:1;min-width:0;height:var(--H);margin-bottom:var(--B);background:linear-gradient(#2a64b8,#1b4b95);border-radius:12px 12px 5px 5px;box-shadow:0 10px 22px #0004}
   .coach::before{content:"";position:absolute;left:0;right:0;top:0;height:12%;background:linear-gradient(#eef1f5,#b4bcc7);border-radius:12px 12px 0 0}
   .coach::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8%;background:#2b3138;border-radius:0 0 5px 5px}
@@ -83,7 +83,8 @@
   .screen-head{display:flex;align-items:center;gap:14px;padding:12px 18px 8px;border-bottom:1px dashed #ffffff26;flex:none}
   .screen-head .num{font-family:Consolas,monospace;font-size:13px;color:#8fa3c4;letter-spacing:.1em}
   .screen-head h2{font-size:clamp(20px,3vw,28px);color:color-mix(in srgb,var(--accent) 65%,#fff)}
-  .screen-head .close{margin-left:auto;background:#ffffff1f;flex:none}
+  .screen-head .close{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #ffffff55;font-size:18px;line-height:1;box-shadow:0 4px 10px #0006;transition:transform .15s}
+  .screen-head .close:hover{transform:scale(1.1) rotate(90deg)}
   .screen-body{flex:1;min-height:0;overflow:auto;padding:14px 18px 18px;font-size:15px;line-height:1.55;scrollbar-color:#3a4d70 transparent}
 
   /* ---------- nav buttons ---------- */
@@ -154,7 +155,6 @@
     :root{--H:clamp(105px,17vh,140px)}
     .train{width:calc(100vw - 20px)}
     .loco{height:calc(var(--H)*1.4)}
-    #coachB,.gang.g2{display:none}
     .winrow>.win:nth-child(2),.winrow>.win:nth-child(4){display:none}
     .lettering span:first-child{display:none}.lettering{justify-content:center}
     .nav{top:auto;bottom:18px;width:52px;height:52px}
@@ -201,14 +201,6 @@
         <div class="wheels r"><div class="wheel"></div><div class="wheel"></div></div>
       </div>
       <div class="gang"></div>
-      <div class="coach" id="coachB">
-        <div class="winrow"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div>
-        <div class="cream"></div><div class="yel"></div>
-        <div class="lettering"><span>INDIAN RAILWAYS</span><span class="rake" id="rake2"></span><span class="no">16597</span></div>
-        <div class="wheels l"><div class="wheel"></div><div class="wheel"></div></div>
-        <div class="wheels r"><div class="wheel"></div><div class="wheel"></div></div>
-      </div>
-      <div class="gang g2"></div>
       <svg class="loco" viewBox="0 0 340 256" aria-hidden="true"></svg>
     </div>
   </div>
@@ -551,7 +543,6 @@ function showStation(){
   $("#num").textContent=`STATION ${String(cur+1).padStart(2,"0")} / ${String(N).padStart(2,"0")}${st.place?" · "+st.place.toUpperCase():""}`;
   $("#title").textContent=st.title;
   $("#rake").textContent=st.title.toUpperCase();
-  $("#rake2").textContent=`STN ${cur+1} / ${N}`;
   $("#ctaSub").textContent=st.title;
   $("#body").innerHTML=st.render();
   $("#body").scrollTop=0;
@@ -588,6 +579,7 @@ async function travel(i,first=false){
   lane.classList.remove("moving");
   $("#cta").disabled=false;
   busy=false;
+  if(first) openInfo();
 }
 
 /* ---------- wiring ---------- */
@@ -630,7 +622,7 @@ addEventListener("resize",()=>{ drawMaps(); });
 $(".loco").innerHTML=locoSVG();
 $("#building").innerHTML=buildingSVG(STATIONS[0]);
 setAccent(STATIONS[0]);
-$("#rake").textContent="PORTFOLIO EXPRESS"; $("#rake2").textContent="ALL ABOARD"; $("#ctaSub").textContent="to begin";
+$("#rake").textContent="PORTFOLIO EXPRESS"; $("#ctaSub").textContent="to begin";
 updateNav(); drawMaps();
 </script>
 </body>
