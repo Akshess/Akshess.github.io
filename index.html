@@ -1,160 +1,637 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akshay's Portfolio</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="https://kit.fontawesome.com/83ee6ec839.js" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"> <!-- Link your CSS file -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Express</title>
+<style>
+  :root{
+    --ink:#1b2a41; --paper:#fbf6ea; --navy:#1f3a5f; --screen:#0f1b2d; --red:#e4572e;
+    --TOP:60px; --G:clamp(84px,13vh,130px); --H:clamp(130px,21vh,180px);
+    --accent:#e4572e;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%;overflow:hidden;background:#cfe8f7;color:var(--ink)}
+  button{font:inherit;cursor:pointer;color:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:fixed;inset:0 0 auto 0;height:var(--TOP);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:30}
+  .brand{background:none;border:0;padding:4px 8px 4px 0;color:inherit;cursor:pointer;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+  .brand:hover span{text-decoration:underline}
+  .brand i{width:30px;height:30px;border-radius:9px;background:var(--navy);display:grid;place-items:center}
+  .map-btn{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border:0;padding:10px 16px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px #1f3a5f44;transition:transform .15s}
+  .map-btn:hover{transform:translateY(-2px)}
+
+  /* ---------- scene ---------- */
+  .scene{position:fixed;inset:0;background:linear-gradient(#a9d6f2 0%,#d8eefa 55%,#fbf1dc 100%);overflow:hidden}
+  .cloud{position:absolute;width:150px;height:44px;border-radius:44px;background:#fff;opacity:.85;animation:drift 90s linear infinite}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .cloud::before{width:60px;height:60px;left:22px;top:-28px}.cloud::after{width:78px;height:78px;left:62px;top:-38px}
+  @keyframes drift{from{transform:translateX(-25vw)}to{transform:translateX(125vw)}}
+  .hills{position:absolute;left:0;right:0;bottom:calc(var(--G) - 6px);height:44vh;background:
+     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='140'><path fill='%231d4a3a' d='M0 140L18 62L36 140ZM26 140L52 28L78 140ZM66 140L90 72L114 140ZM100 140L126 38L150 140Z'/></svg>") repeat-x left bottom/150px 140px,
+     linear-gradient(#1d4a3a,#1d4a3a) bottom/100% 8% no-repeat,
+     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='170'><path fill='%2352879c' d='M0 170L24 70L48 170ZM38 170L70 30L102 170ZM92 170L120 78L148 170ZM130 170L158 44L186 170Z'/></svg>") repeat-x left 60px bottom/180px 170px,
+     linear-gradient(#52879c,#52879c) bottom/100% 12% no-repeat}
+  .building{position:absolute;left:50%;bottom:calc(var(--G) - 6px);height:calc(100dvh - var(--TOP) - var(--G));aspect-ratio:3/2;transform:translateX(-50%)}
+  .building svg{width:100%;height:100%;display:block;overflow:visible}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:var(--G);
+     background:
+       linear-gradient(#f2d44a 0 4px,transparent 4px) 0 calc(var(--G)*.0) /100% 100% no-repeat,
+       linear-gradient(#cfc9bb,#b4ab98) top/100% 58% no-repeat,
+       repeating-linear-gradient(90deg,#3a2f27 0 10px,transparent 10px 34px) bottom/100% 42% no-repeat,
+       #5f5043}
+  .rail{position:absolute;left:0;right:0;bottom:calc(var(--G)*.42 - 6px);height:6px;background:linear-gradient(#e6ebf0,#8c97a3);box-shadow:0 3px 0 #3a3128}
+
+  /* ---------- train (Indian Railways) ---------- */
+  .lane{position:absolute;left:0;right:0;bottom:calc(var(--G)*.42);display:flex;justify-content:center;pointer-events:none;z-index:5}
+  .train{--B:calc(var(--H)*.213);width:min(1100px,100vw - 170px);display:flex;align-items:flex-end;pointer-events:auto;will-change:transform}
+  .coach{position:relative;flex:1;min-width:0;height:var(--H);margin-bottom:var(--B);background:linear-gradient(#2a64b8,#1b4b95);border-radius:12px 12px 5px 5px;box-shadow:0 10px 22px #0004}
+  .coach::before{content:"";position:absolute;left:0;right:0;top:0;height:12%;background:linear-gradient(#eef1f5,#b4bcc7);border-radius:12px 12px 0 0}
+  .coach::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8%;background:#2b3138;border-radius:0 0 5px 5px}
+  .moving .coach{animation:bob .18s linear infinite alternate}
+  @keyframes bob{to{transform:translateY(-1.5px)}}
+  .winrow{position:absolute;left:3%;right:3%;top:19%;height:37%;display:flex;gap:1.6%}
+  .win,.cta-slot{border-radius:4px;border:3px solid #eef1f5;background:linear-gradient(#27527f,#0e2238)}
+  .win{flex:1;background:repeating-linear-gradient(90deg,transparent 0 7px,#dfe5ec 7px 9px),linear-gradient(#27527f,#0e2238)}
+  .cta-slot{flex:3.4;display:grid;place-items:center}
+  .cta{display:flex;align-items:center;gap:.5em;border:0;border-radius:999px;padding:.3em .9em .3em .6em;white-space:nowrap;max-width:94%;background:linear-gradient(#ffd34d,#f2a900);color:#1b2a41;font-weight:900;font-size:clamp(12px,calc(var(--H)*.095),18px);line-height:1.05;text-align:left;box-shadow:0 4px 0 #b57a00,0 8px 16px #0006;animation:nudge 1.6s ease-in-out infinite}
+  .cta small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:.58em;font-weight:700;opacity:.8;letter-spacing:.02em}
+  .cta svg{width:1.3em;height:1.3em;flex:none}
+  .cta:hover:not(:disabled){filter:brightness(1.07)}
+  .cta:disabled{animation:none;filter:grayscale(1);opacity:.55;cursor:wait;box-shadow:none}
+  @keyframes nudge{50%{transform:translateY(-3px) scale(1.04)}}
+  .cream{position:absolute;left:0;right:0;top:60%;height:4.5%;background:#f3efe2}
+  .yel{position:absolute;left:0;right:0;top:65%;height:2.5%;background:#f2c230}
+  .lettering{position:absolute;left:4%;right:4%;top:69%;height:20%;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f3efe2;font-weight:800;letter-spacing:.14em;font-size:calc(var(--H)*.062);white-space:nowrap}
+  .rake{background:#f6f6f2;color:#16324f;border:2px solid #16324f;border-radius:3px;padding:.1em .8em;letter-spacing:.08em;font-size:calc(var(--H)*.07);overflow:hidden;text-overflow:ellipsis;max-width:46%}
+  .lettering .no{font-family:Consolas,monospace;letter-spacing:.08em}
+  .wheels{position:absolute;bottom:calc(var(--B)*-1);height:calc(var(--H)*.187);display:flex;justify-content:space-between}
+  .wheels.l{left:9%;width:24%}.wheels.r{right:9%;width:24%}
+  .wheel{width:calc(var(--H)*.187);height:calc(var(--H)*.187);border-radius:50%;background:radial-gradient(#8b95a3 0 18%,transparent 20%),conic-gradient(#222 0 12%,#444 0 25%,#222 0 37%,#444 0 50%,#222 0 62%,#444 0 75%,#222 0 87%,#444 0);border:3px solid #11161d}
+  .moving .wheel{animation:spin .5s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .gang{flex:none;width:calc(var(--H)*.08);height:calc(var(--H)*.1);margin-bottom:calc(var(--H)*.22);background:#222;border-radius:2px}
+  .loco{flex:none;display:block;height:calc(var(--H)*1.82);width:auto;overflow:visible}
+  .loco .w{transform-box:fill-box;transform-origin:center}
+  .moving .loco .w{animation:spin .6s linear infinite}
+
+  /* ---------- info card (opens from the "Click here" button) ---------- */
+  .info-card.screen{flex:none;width:min(820px,100%);max-height:min(82dvh,660px);display:flex;flex-direction:column;background:var(--screen);color:#e9eefb;border:5px solid #0a1220;border-radius:18px;overflow:hidden;box-shadow:0 24px 70px #000a;animation:pop .25s ease-out}
+  .screen-head{display:flex;align-items:center;gap:14px;padding:12px 18px 8px;border-bottom:1px dashed #ffffff26;flex:none}
+  .screen-head .num{font-family:Consolas,monospace;font-size:13px;color:#8fa3c4;letter-spacing:.1em}
+  .screen-head h2{font-size:clamp(20px,3vw,28px);color:color-mix(in srgb,var(--accent) 65%,#fff)}
+  .screen-head .close{margin-left:auto;background:#ffffff1f;flex:none}
+  .screen-body{flex:1;min-height:0;overflow:auto;padding:14px 18px 18px;font-size:15px;line-height:1.55;scrollbar-color:#3a4d70 transparent}
+
+  /* ---------- nav buttons ---------- */
+  .nav{position:fixed;top:calc(50% - 20px);width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;z-index:20;box-shadow:0 6px 16px #0003;transition:transform .15s,background .2s}
+  .nav.prev{left:16px}.nav.next{right:16px}
+  .nav:hover:not(:disabled){transform:scale(1.1)}
+  .nav:disabled{background:#b9bec6;color:#eef0f3;cursor:not-allowed;box-shadow:none}
+  .nav svg{width:26px;height:26px}
+  .nav-label{position:fixed;top:calc(50% + 46px);font-size:12px;font-weight:700;color:var(--navy);z-index:20;width:90px;text-align:center;line-height:1.2;pointer-events:none}
+  .nav-label.prev{left:0}.nav-label.next{right:0}
+
+  /* ---------- intro ---------- */
+  .intro{position:fixed;inset:0;z-index:25;background:linear-gradient(#a9d6f2,#fbf1dc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:76px 16px 20px;transition:opacity .6s,transform .6s}
+  .intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+  .intro h1{font-size:clamp(30px,6vw,56px);letter-spacing:.02em;text-align:center;line-height:1.05}
+  .intro h1 span{color:var(--red)}
+  .intro p{max-width:560px;text-align:center;color:#3c4f6b}
+  .intro .mapwrap{width:min(960px,100%);flex:1;min-height:0;max-height:56vh}
+  .start{background:var(--red);color:#fff;border:0;font-weight:800;font-size:20px;letter-spacing:.08em;padding:16px 46px;border-radius:999px;box-shadow:0 8px 22px #e4572e66;transition:transform .15s}
+  .start:hover{transform:translateY(-3px) scale(1.04)}
+
+/* ---------- map ---------- */
+  .map{width:100%;height:100%;display:block}
+  .map .node{cursor:pointer}
+  .map .node:hover .dot{transform:scale(1.12)}
+  .map .dot{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+  .map text{font-family:inherit;paint-order:stroke;stroke:#fffdf5;stroke-width:5px;stroke-linejoin:round}
+  .ping{transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out infinite}
+  @keyframes ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(2.2)}}
+  .modal{position:fixed;inset:0;z-index:40;background:#10203866;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-card{background:var(--paper);border-radius:22px;width:min(1000px,100%);height:min(640px,100%);display:flex;flex-direction:column;padding:16px 18px 12px;box-shadow:0 20px 60px #0006;animation:pop .25s ease-out}
+  @keyframes pop{from{opacity:0;transform:scale(.94)}}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .modal-head h3{font-size:20px}.modal-head small{color:#5a6b85}
+  .close{border:0;background:var(--navy);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+  .modal .mapwrap{flex:1;min-height:0}
+
+  /* ---------- content blocks ---------- */
+  .screen-body h3{font-size:16px;margin:2px 0 6px;color:#fff}
+  .screen-body p{margin-bottom:10px;color:#cdd8ee}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+  .chips span{background:#ffffff14;border:1px solid #ffffff22;padding:4px 12px;border-radius:999px;font-size:13px}
+  .chips span b{color:color-mix(in srgb,var(--accent) 60%,#fff);font-weight:700;margin-right:4px}
+  .tl{border-left:2px solid var(--accent);padding-left:16px;display:grid;gap:14px;margin-left:6px}
+  .tl article{position:relative}
+  .tl article::before{content:"";position:absolute;left:-23px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--screen)}
+  .tl .when{font-family:Consolas,monospace;font-size:12px;color:#8fa3c4}
+  .tl ul{margin:4px 0 0 18px;color:#cdd8ee}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .card{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .card a{color:color-mix(in srgb,var(--accent) 60%,#fff);font-weight:700;text-decoration:none;margin-top:auto}
+  .card a:hover{text-decoration:underline}
+  .skill{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+  .skill .bar{height:8px;border-radius:8px;background:#ffffff1a;overflow:hidden}
+  .skill .bar i{display:block;height:100%;background:var(--accent);border-radius:8px;transform-origin:left;animation:grow .9s ease-out both}
+  @keyframes grow{from{transform:scaleX(0)}}
+  .links{display:grid;gap:10px}
+  .links a{display:flex;align-items:center;gap:12px;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:12px;padding:12px 16px;color:#fff;text-decoration:none;transition:background .15s}
+  .links a:hover{background:#ffffff1c}
+  .links small{display:block;color:#8fa3c4}
+  .transit{height:100%;display:grid;place-content:center;text-align:center;gap:6px;color:#8fa3c4}
+  .transit strong{font-size:24px;color:#fff}
+  .transit .dots::after{content:"";animation:dots 1s steps(4) infinite}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+  /* ---------- small screens ---------- */
+  @media (max-width:760px){
+    :root{--H:clamp(105px,17vh,140px)}
+    .train{width:calc(100vw - 20px)}
+    .loco{height:calc(var(--H)*1.4)}
+    #coachB,.gang.g2{display:none}
+    .winrow>.win:nth-child(2),.winrow>.win:nth-child(4){display:none}
+    .lettering span:first-child{display:none}.lettering{justify-content:center}
+    .nav{top:auto;bottom:18px;width:52px;height:52px}
+    .nav.prev{left:14px}.nav.next{right:14px}
+    .nav-label{display:none}
+    .brand span{display:none}
+    .skill{grid-template-columns:90px 1fr 36px}
+    .screen-body{font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <header>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container">
-        <a class="navbar-brand" href="#">Portfolio</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ml-auto">
-            <li class="nav-item">
-              <a class="nav-link" href="#about">About Me</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#projects">Projects</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#skills">Skills</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#contact">Contact</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-  </header>
 
-  <main>
-    <section id="about" class="py-5">
-      <div class="container text-center">
-        <img src="Profile_photo.png" class="rounded-circle img-thumbnail" alt="Profile Picture" width="200">
-        <h2>About Me</h2>
-        <br>
-        <p>I Am Studying as 3rd Year Bachelor of Engineering in Computer Science Engineering(Data Science)</p>
-        <p>Passionate About Data Science as well as Data Engineering.</p>
-      </div>
-    </section>
-    <section id="projects" class="py-5">
-        <div class="container">
-          <h2>Projects</h2>
-          <br>
-          <div class="row">
-            <div class="col-md-6">
-              <div class="card text-white bg-primary mb-4">
-                <div class="card-header">Android Application</div>
-                <div class="card-body">
-                  <h5 class="card-title">Vehicle Auction Application</h5>
-                  <p class="card-text">Developed a vehicle auction application enabling users to buy and sell vehicles through an
-                    online auction platform. Implemented features such as User registration, Vehicle listing,
-                    Bidding system.
-                    <br>
-                    <br></p>
-                  <ul class="list-unstyled">
-                    <li><span class="badge bg-secondary">Andorid Studio</span></li>
-                    <li><span class="badge bg-secondary">Google Firebase</span></li>
-                    <li><span class="badge bg-secondary">XML</span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="card text-white bg-secondary mb-4">
-                <div class="card-header">Web Application</div>
-                <div class="card-body">
-                  <h5 class="card-title">Event Management System</h5>
-                  <p class="card-text">Developed and implemented an efficient event management system that automates and
-                    streamlines various aspects of event planning and execution.
-                    This system includes features such as Registration of Customers,Event Planning and
-                    Scheduling,Venue Management,Budget of the Event.</p>
-                  <ul class="list-unstyled">
-                    <li><span class="badge bg-secondary">Flask</span></li>
-                    <li><span class="badge bg-secondary">MySQL</span></li>
-                    <li><span class="badge bg-secondary">HTML & CSS</span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card text-black bg-light mb-4">
-              <div class="card-header">Mobile Application</div>
-              <div class="card-body">
-                <h5 class="card-title">CGPA to Percentage</h5>
-                <p class="card-text">Developed a Android application for calculating cgpa and then convert it to percentage.</p>
-                <a class="btn btn-primary" href="https://github.com/Akshess/Akshess.github.io/blob/main/app-debug.apk" role="button">App Download</a>
-                <ul class="list-unstyled">
-                  <li><span class="badge bg-secondary">Android Studio(Java)</span></li>
-                  <li><span class="badge bg-secondary">XML</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        </div>
-      </section>
-    <section id="skills" class="py-5">
-      <div class="container">
-        <h2>Skills</h2>
-        <br>
-        <ul class="list-inline">
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">Python</span></li>
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">Java</span></li>
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">SQL</span></li>
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">Data Science</span></li>
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">Machine Learning</span></li>
-          <li class="list-inline-item"><span class="badge bg-dark fs-6">Flask</span></li>
-        </ul>
-      </div>
-    </section>
+<!-- ============ SCENE ============ -->
+<div class="topbar">
+  <button class="brand" id="brand" title="Go to About" aria-label="Go to About station"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M5 3h14a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3l2 3h-2l-2-3H8l-2 3H4l2-3a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Zm0 3v5h14V6H5Zm2.5 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg></i><span id="brandName">Portfolio Express</span></button>
+  <button class="map-btn hidden" id="openMap" aria-haspopup="dialog">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>
+    Open map
+  </button>
+</div>
 
-    <section id="contact" class="py-5">
-      <div class="container">
-        <h2>Contact</h2>
-        <br>
-        <form action="contact-form-handler.php" method="POST">
-            <div class="mb-3">
-              <label for="name" class="form-label">Name</label>
-              <input type="text" class="form-control" id="name" name="name" required>
-            </div>
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input type="email" class="form-control" id="email" name="email" required>
-            </div>
-            <div class="mb-3">
-              <label for="message" class="form-label">Message</label>
-              <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Submit</button>
-          </form>
-          <br>
-          <br>
-          <ul class="list-inline social-media">
-            <li class="list-inline-item"><a href="https://github.com/Akshess"><i class="fab fa-github fa-2x"></i></a></li>
-            <li class="list-inline-item"><a href="https://www.linkedin.com/in/akshay-hegde-3b2b36202/"><i class="fab fa-linkedin fa-2x"></i></a></li>
-            <li class="list-inline-item"><a href="https://dribbble.com/akshess"><i class="fab fa-dribbble fa-2x"></i></a></li>
-          </ul>       
-      </div>
-    </section>
-  </main>
+<div class="scene" id="scene">
+  <div class="cloud" style="top:12%;animation-delay:-20s"></div>
+  <div class="cloud" style="top:24%;animation-delay:-60s;transform:scale(.7)"></div>
+  <div class="hills"></div>
+  <div class="building" id="building"></div>
+  <div class="ground"></div><div class="rail"></div>
 
-  <footer class="bg-dark text-white py-3">
-    <div class="container text-center">
-      <p>&copy; 2023 Akshay's Portfolio. All rights reserved.</p>
+  <div class="lane">
+    <div class="train" id="train">
+      <div class="coach" id="coachA">
+        <div class="winrow">
+          <i class="win"></i><i class="win"></i>
+          <div class="cta-slot"><button class="cta" id="cta" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l14 7.5-6.2 2 3.2 6.2-3 1.6-3.2-6.2L5 18.5z"/></svg>
+            <span>Click here<small id="ctaSub">to open</small></span></button></div>
+          <i class="win"></i><i class="win"></i>
+        </div>
+        <div class="cream"></div><div class="yel"></div>
+        <div class="lettering"><span>INDIAN RAILWAYS</span><span class="rake" id="rake"></span><span class="no">16596</span></div>
+        <div class="wheels l"><div class="wheel"></div><div class="wheel"></div></div>
+        <div class="wheels r"><div class="wheel"></div><div class="wheel"></div></div>
+      </div>
+      <div class="gang"></div>
+      <div class="coach" id="coachB">
+        <div class="winrow"><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i><i class="win"></i></div>
+        <div class="cream"></div><div class="yel"></div>
+        <div class="lettering"><span>INDIAN RAILWAYS</span><span class="rake" id="rake2"></span><span class="no">16597</span></div>
+        <div class="wheels l"><div class="wheel"></div><div class="wheel"></div></div>
+        <div class="wheels r"><div class="wheel"></div><div class="wheel"></div></div>
+      </div>
+      <div class="gang g2"></div>
+      <svg class="loco" viewBox="0 0 340 256" aria-hidden="true"></svg>
     </div>
-  </footer>
+  </div>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-ZXdmJ7QFl70Bu3KBFedC3u0pe+yXknYMXYqFTD9dEgGxMDs85O1Q2ayUuCNlvCzN" crossorigin="anonymous"></script> <!-- Include the Bootstrap JavaScript bundle -->
+<button class="nav prev" id="prev" aria-label="Previous station" disabled>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<button class="nav next" id="next" aria-label="Next station">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+<div class="nav-label prev" id="prevLabel"></div>
+<div class="nav-label next" id="nextLabel"></div>
+
+<!-- ============ INTRO ============ -->
+<section class="intro" id="intro">
+  <h1 id="heroName"></h1>
+  <p id="heroTag"></p>
+  <div class="mapwrap" id="introMap"></div>
+  <button class="start" id="start">START</button>
+</section>
+
+<!-- ============ MAP MODAL ============ -->
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-label="Station map">
+  <div class="modal-card">
+    <div class="modal-head"><div><h3>Station map</h3><small>Pick a station to head straight there</small></div><button class="close" id="closeMap" aria-label="Close map">✕</button></div>
+    <div class="mapwrap" id="modalMap"></div>
+  </div>
+</div>
+
+<!-- ============ INFO CARD ============ -->
+<div class="modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="title">
+  <div class="info-card screen">
+    <div class="screen-head"><span class="num" id="num"></span><h2 id="title"></h2><button class="close" id="closeInfo" aria-label="Close">✕</button></div>
+    <div class="screen-body" id="body"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   EDIT YOUR DETAILS HERE — profile and station content.
+   ===================================================================== */
+const PROFILE = {
+  name: "Akshay Hegde",
+  tagline: "Full-stack LLM Development Associate · GenAI, RAG & cloud · all aboard for a tour of my work",
+};
+
+const STATIONS = [
+  { id:"about", title:"About", color:"#e4572e", emblem:"person", style:"udupi", place:"Udupi",
+    render:()=>`
+      <p>Hi, I'm <b>${PROFILE.name}</b> — a Full-stack LLM Development Associate at Accenture in Bengaluru. I build GenAI and RAG systems end to end: retrieval pipelines, scoring services, automation and chat experiences on Azure.</p>
+      <p>I graduated in Computer Science Engineering (Data Science) from Sahyadri College in Mangaluru, and I enjoy turning messy documents and data into fast, accurate, reliable AI features.</p>
+      <p>Welcome aboard! Hop between stations with the arrows, or open the map to jump straight to a stop.</p>
+      <div class="chips">
+        <span><b>Based in</b> Bengaluru, KA</span>
+        <span><b>Role</b> Full-stack LLM Development Associate</span>
+        <span><b>Focus</b> GenAI · RAG · Agentic AI</span>
+        <span><b>Cloud</b> Azure · AWS · GCP</span>
+      </div>`},
+  { id:"education", title:"Education", color:"#2f80ed", emblem:"cap", style:"mangalore", place:"Mangalore",
+    render:()=>`
+      <div class="tl">
+        <article><div class="when">2024</div><h3>B.E. in Computer Science Engineering (Data Science)</h3><p>Sahyadri College of Engineering and Management, Mangaluru, KA · CGPA 7.67</p></article>
+        <article><div class="when">Relevant coursework</div>
+          <div class="chips"><span>Data Structures &amp; Algorithms (C, C++ &amp; Java)</span><span>Mathematics for Data Science (SPSS)</span><span>Data Science &amp; Machine Learning (Python)</span><span>Artificial Intelligence (Python)</span></div></article>
+        <article><div class="when">Certifications</div>
+          <div class="chips"><span>Azure AI 900</span><span>Databricks AI Fundamentals</span><span>Neo4j Fundamentals</span><span>Astronomer Airflow Certification</span></div></article>
+      </div>`},
+  { id:"work", title:"Work Experience", color:"#1fa37a", emblem:"bag", style:"bangalore", place:"Bangalore",
+    render:()=>`
+      <div class="tl">
+        <article><div class="when">Oct 2024 – Present · Bengaluru, KA</div><h3>Full-stack LLM Development Associate · Accenture</h3>
+          <ul>
+            <li>Designed an LLM-powered document interaction API: users attach documents and images for outline generation and document scoring. Built on Azure Blob Storage, Azure AI Search and embedding-based retrieval as a temporary RAG pipeline, with asynchronous fallback retrieval from external sources.</li>
+            <li>Optimised scoring services with concurrency and multi-threading to handle large documents, <b>cutting processing latency by 35%</b>.</li>
+            <li>Built a Python + LangChain/GPT pipeline that extracts icons and images from PowerPoint files, converts them and generates metadata and descriptions, <b>automating 70% of manual documentation effort</b>.</li>
+            <li>Automated SharePoint → Azure Blob Storage → Azure AI Search ingestion with bi-daily refresh cycles, <b>improving retrieval speed by 50%</b>.</li>
+            <li>Built a factual-correction layer over LLM responses using SharePoint and live web data (Azure Blob + Cognitive Search), prioritising authoritative sources to eliminate hallucinated numbers and <b>raise accuracy by 45%</b>.</li>
+            <li>Wrote automation scripts (Python, Azure Cognitive Services) that extract facts from the web to generate image descriptions, <b>cutting manual content time by 60%</b>.</li>
+            <li>Added a session-based chatbot memory layer on Azure Cosmos DB (15-minute context), <b>improving multi-turn continuity by 30%</b>.</li>
+          </ul></article>
+        <article><div class="when">Feb 2024 – Apr 2024 · Remote</div><h3>Developer Intern · EvoluteIQ</h3>
+          <ul>
+            <li>Designed and implemented automation workflows for business letter and document approvals, streamlining end-to-end approval and reducing manual intervention.</li>
+            <li>Analysed existing workflow features and contributed enhancements that improved efficiency and usability across business operations.</li>
+          </ul></article>
+      </div>`},
+  { id:"projects", title:"Projects", color:"#e0a100", emblem:"gear",
+    render:()=>`
+      <div class="cards">
+        <div class="card"><h3>RAG Based Resume Analyzer</h3>
+          <p>An end-to-end RAG pipeline that semantically matches resumes against job descriptions, using a ChromaDB vector store with HuggingFace transformer models.</p>
+          <p>Document chunking and embedding strategies built with LangChain improve retrieval accuracy for context-aware feedback across diverse resume formats.</p>
+          <div class="chips"><span>Streamlit</span><span>FastAPI</span><span>ChromaDB</span><span>HuggingFace</span><span>LangChain</span></div>
+          <a href="https://github.com/Akshess" target="_blank" rel="noopener">See it on GitHub →</a></div>
+        <div class="card"><h3>More on GitHub</h3>
+          <p>Browse my other repositories and experiments in GenAI, RAG and automation.</p>
+          <a href="https://github.com/Akshess" target="_blank" rel="noopener">github.com/Akshess →</a></div>
+      </div>`},
+  { id:"skills", title:"Skills", color:"#9b5de5", emblem:"code",
+    render:()=>{
+      const g=[
+        ["Languages",["Python","Java","SQL"]],
+        ["Frameworks &amp; Libraries",["LangChain","FastAPI","Flask","ChromaDB","PyTorch","Pandas","NumPy"]],
+        ["Tools &amp; Technologies",["Terraform","Git","Docker","GenAI","Azure DevOps","Agentic AI","n8n","RAG","Vector Databases","Embedding Models","Claude Code","Codex","Prompting","Machine Learning","TensorFlow"]],
+        ["Cloud Services",["Azure","AWS","GCP"]],
+      ];
+      return g.map(([n,items])=>`<h3>${n}</h3><div class="chips">${items.map(i=>`<span>${i}</span>`).join("")}</div>`).join("");}},
+  { id:"contact", title:"Contact", color:"#e5446d", emblem:"mail",
+    render:()=>`
+      <p>You've reached the end of the line — let's connect!</p>
+      <div class="links">
+        <a href="mailto:akshesshegde@gmail.com"><b>✉</b><span><small>Email</small>akshesshegde@gmail.com</span></a>
+        <a href="tel:+917892962120"><b>☎</b><span><small>Phone</small>+91 78929 62120</span></a>
+        <a href="https://www.linkedin.com/in/akshay-hegde-3b2b36202" target="_blank" rel="noopener"><b>in</b><span><small>LinkedIn</small>linkedin.com/in/akshay-hegde-3b2b36202</span></a>
+        <a href="https://github.com/Akshess" target="_blank" rel="noopener"><b>⌥</b><span><small>GitHub</small>github.com/Akshess</span></a>
+      </div>`},
+];
+
+/* =====================================================================
+   Engine
+   ===================================================================== */
+const N = STATIONS.length;
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur = -1, maxVisited = -1, busy = false;
+
+document.title = PROFILE.name + " — Portfolio";
+$("#brandName").textContent = PROFILE.name;
+$("#heroName").innerHTML = `${PROFILE.name.split(" ")[0]}'s <span>Portfolio Express</span>`;
+$("#heroTag").textContent = PROFILE.tagline;
+
+/* ---------- station building ---------- */
+function emblem(type,c){
+  const g = {
+    person:`<circle cx="0" cy="-10" r="9" fill="${c}"/><path d="M-19 21a19 19 0 0 1 38 0z" fill="${c}"/>`,
+    cap:`<polygon points="-27,-4 0,-19 27,-4 0,11" fill="${c}"/><path d="M-14 5v12q14 8 28 0V5" fill="${c}"/>`,
+    bag:`<rect x="-23" y="-10" width="46" height="30" rx="5" fill="${c}"/><path d="M-8-10v-7h16v7" fill="none" stroke="${c}" stroke-width="4"/><rect x="-23" y="2" width="46" height="3" fill="#fff"/>`,
+    gear:`<g fill="${c}"><circle r="14"/>${[0,45,90,135].map(a=>`<rect x="-4" y="-22" width="8" height="44" transform="rotate(${a})"/>`).join("")}</g><circle r="6" fill="#fff"/>`,
+    code:`<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-10-12-24 0l14 12M10-12 24 0 10 12M4-16-4 16"/></g>`,
+    mail:`<rect x="-24" y="-14" width="48" height="28" rx="4" fill="${c}"/><path d="M-24-12 0 4l24-16" fill="none" stroke="#fff" stroke-width="3"/>`,
+  };
+  return g[type];
+}
+/* ---- shared helpers for the regional station designs ---- */
+const TILE_DEF=`<pattern id="tile" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#b8472b"/><path d="M0 11H16M8 0V6M0 6V12" stroke="#8d3320" stroke-width="1.3" fill="none"/></pattern>`;
+const palm=(x,h,lean=1)=>{const cx=x+6*lean, cy=600-h;
+  return `<path d="M${x} 600Q${x+14*lean} ${600-h*.55} ${cx} ${cy}" stroke="#7a5532" stroke-width="9" fill="none" stroke-linecap="round"/>`+
+  [-100,-65,-30,5,40,140,175,210].map(a=>`<path d="M0 0q22-28 56-12q-24 2-56 12z" fill="#2f7d4a" transform="translate(${cx} ${cy}) rotate(${a})"/>`).join("")+
+  `<circle cx="${cx}" cy="${cy+6}" r="5" fill="#6b4a2b"/>`;};
+const badge=(st,cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${st.color}" stroke-width="5"/><g transform="translate(${cx} ${cy}) scale(${r/34*.9})">${emblem(st.emblem,st.color)}</g>`;
+const signBoard=(st,x,y,w,h=56)=>{const fs=st.title.length>10?20:26;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${st.color}"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" rx="5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+  <text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff" letter-spacing="2" font-family="Trebuchet MS,Segoe UI,sans-serif">${st.title.toUpperCase()}</text>
+  ${st.place?`<text x="${x+w/2}" y="${y+h-13}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" fill-opacity=".92" letter-spacing="4" font-family="Trebuchet MS,Segoe UI,sans-serif">${st.place.toUpperCase()}</text>`:""}`;};
+const archWin=(x,y,w=26,h=48,fill="#cfe3ee",trim="#e9dcc2")=>`<g transform="translate(${x},${y})"><path d="M0 ${h}V${w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V${h}Z" fill="${fill}" stroke="${trim}" stroke-width="3"/><path d="M${w/2} 2V${h}" stroke="${trim}" stroke-width="2"/></g>`;
+const svgOpen=(st,extra="")=>`<svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${st.title} station${st.place?", "+st.place:""}"><defs>${TILE_DEF}${extra}</defs>`;
+
+/* ---- ABOUT · Udupi: coastal temple style, tiered tile roofs, brass lamp tower, coconut palms ---- */
+function udupiSVG(st){
+  const gold="#e0a100", ridge="#6b2a1c";
+  return svgOpen(st)+`
+    ${palm(80,430)}${palm(142,330,-1)}${palm(820,410,-1)}${palm(868,320)}
+    <rect x="250" y="206" width="400" height="394" fill="#f4ecdc"/>
+    ${Array.from({length:10},(_,i)=>`<rect x="${262+i*40}" y="214" width="12" height="386" fill="#7a4a2a"/><rect x="${258+i*40}" y="214" width="20" height="8" rx="2" fill="#5a3418"/>`).join("")}
+    <path d="M410 600V400a40 40 0 0 1 80 0V600Z" fill="#3a2a1d"/><path d="M420 600V402a30 30 0 0 1 60 0V600Z" fill="#f2c230" opacity=".35"/>
+    <polygon points="245,206 655,206 588,152 312,152" fill="url(#tile)"/><rect x="236" y="204" width="428" height="8" rx="3" fill="${ridge}"/><rect x="312" y="148" width="276" height="6" fill="${ridge}"/>
+    <polygon points="335,152 565,152 512,104 388,104" fill="url(#tile)"/><rect x="388" y="100" width="124" height="6" fill="${ridge}"/>
+    <polygon points="395,106 505,106 477,60 423,60" fill="url(#tile)"/><rect x="423" y="56" width="54" height="6" fill="${ridge}"/>
+    <path d="M450 56V40" stroke="${gold}" stroke-width="3"/><ellipse cx="450" cy="32" rx="7" ry="10" fill="${gold}"/><circle cx="450" cy="18" r="4" fill="${gold}"/>
+    ${badge(st,450,128,20)}
+    ${signBoard(st,320,212,260)}
+    <g><rect x="696" y="150" width="8" height="450" fill="#3b2f26"/>${[0,1,2,3,4].map(i=>`<rect x="${682+i*2}" y="${156+i*16}" width="${36-i*4}" height="9" rx="4" fill="${gold}"/>`).join("")}<circle cx="700" cy="142" r="6" fill="#ff8a1f"/><circle cx="700" cy="142" r="12" fill="#ffd36b" opacity=".35"/></g>
+  </svg>`;
+}
+
+/* ---- EDUCATION · Mangalore: colonial dome & bell tower, Mangalore-tile roofs, palms ---- */
+function mangaloreSVG(st){
+  const ridge="#6b2a1c", wall="#f6e9c8", trim="#d9c394";
+  return svgOpen(st)+`
+    ${palm(26,380)}${palm(876,400,-1)}
+    <rect x="30" y="262" width="250" height="338" fill="#f0e2c0"/><rect x="620" y="262" width="250" height="338" fill="#f0e2c0"/>
+    <polygon points="14,266 70,226 240,226 296,266" fill="url(#tile)"/><rect x="12" y="262" width="286" height="8" rx="3" fill="${ridge}"/>
+    <polygon points="604,266 660,226 830,226 886,266" fill="url(#tile)"/><rect x="602" y="262" width="286" height="8" rx="3" fill="${ridge}"/>
+    ${[56,110,164,218].map(x=>archWin(x,288,26,50)).join("")}${[640,694,748,802].map(x=>archWin(x,288,26,50)).join("")}
+    <rect x="290" y="206" width="320" height="394" fill="${wall}"/>
+    <polygon points="268,216 345,166 555,166 632,216" fill="url(#tile)"/><rect x="262" y="212" width="376" height="8" rx="3" fill="${ridge}"/>
+    <rect x="405" y="96" width="90" height="122" fill="${wall}" stroke="${trim}" stroke-width="3"/><rect x="396" y="90" width="108" height="9" rx="2" fill="${trim}"/>
+    <path d="M402 90A48 48 0 0 1 498 90Z" fill="#7ea3c9"/><path d="M450 42V90M428 50 424 90M472 50 476 90" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+    <rect x="442" y="28" width="16" height="16" fill="${trim}"/><rect x="448" y="4" width="4" height="26" fill="#e0a100"/><rect x="440" y="11" width="20" height="4" fill="#e0a100"/>
+    ${badge(st,450,150,24)}
+    ${signBoard(st,320,218,260,54)}
+    ${[0,1,2,3,4].map(i=>archWin(304+i*58,300,38,70)).join("")}
+    <path d="M410 600V440a40 40 0 0 1 80 0V600Z" fill="#6b4a2b"/>
+  </svg>`;
+}
+
+/* ---- WORK EXPERIENCE · Bangalore: Vidhana Soudha-style portico & dome, glass IT towers ---- */
+function bangaloreSVG(st){
+  const stone="#cdb9a0", light="#e8dcc8", patina="#8a9aa8";
+  const tower=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${600-y}" fill="url(#glass)"/><rect x="${x}" y="${y}" width="${w}" height="6" fill="#3d6f84"/>`;
+  const glass=`<pattern id="glass" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#6fa8bd"/><path d="M0 0H16M0 0V16" stroke="#a6d1e0" stroke-width="2" fill="none"/><rect x="2" y="2" width="6" height="6" fill="#fff" opacity=".18"/></pattern>`;
+  return svgOpen(st,glass)+`
+    ${tower(18,170,92)}${tower(110,118,82)}${tower(716,150,84)}${tower(800,78,92)}
+    <rect x="148" y="86" width="3" height="32" fill="#6b7585"/><rect x="843" y="48" width="3" height="30" fill="#6b7585"/><circle cx="149.5" cy="84" r="4" fill="#e04b3a"/><circle cx="844.5" cy="46" r="4" fill="#e04b3a"/>
+    <rect x="200" y="206" width="500" height="394" fill="${stone}"/><rect x="190" y="200" width="520" height="10" fill="${light}"/>
+    ${[216,248,280].map(x=>archWin(x,236,22,42,"#7e6a55",light)).join("")}${[600,632,664].map(x=>archWin(x,236,22,42,"#7e6a55",light)).join("")}
+    <rect x="206" y="142" width="110" height="62" fill="#d9c8ae"/><rect x="584" y="142" width="110" height="62" fill="#d9c8ae"/>
+    <path d="M231 142A30 30 0 0 1 291 142Z" fill="${patina}"/><path d="M609 142A30 30 0 0 1 669 142Z" fill="${patina}"/>
+    <rect x="258" y="100" width="6" height="16" fill="#6b7585"/><rect x="636" y="100" width="6" height="16" fill="#6b7585"/>
+    <rect x="330" y="206" width="240" height="394" fill="#4b3b30"/>
+    ${Array.from({length:8},(_,i)=>`<rect x="${338+i*29}" y="206" width="15" height="394" fill="${light}"/>`).join("")}
+    <rect x="322" y="198" width="256" height="12" fill="${light}"/>
+    <polygon points="330,200 450,100 570,200" fill="#d9c8ae"/><polygon points="344,196 450,108 556,196" fill="${stone}"/>
+    <rect x="408" y="62" width="84" height="42" fill="#c4af94"/>${[0,1,2,3,4].map(i=>`<rect x="${416+i*17}" y="66" width="6" height="34" fill="${light}"/>`).join("")}
+    <path d="M410 62A40 40 0 0 1 490 62Z" fill="${patina}"/><rect x="448" y="8" width="4" height="16" fill="#6b7585"/><polygon points="452,8 472,13 452,18" fill="${st.color}"/>
+    ${badge(st,450,152,20)}
+    ${signBoard(st,320,222,260)}
+  </svg>`;
+}
+
+function buildingSVG(st){
+  const f={udupi:udupiSVG,mangalore:mangaloreSVG,bangalore:bangaloreSVG}[st.style];
+  return f?f(st):factorySVG(st);
+}
+
+/* ---- generic brick station (Projects, Skills, Contact) ---- */
+function factorySVG(st){
+  const c=st.color, cream="#d8cdb8", dark="#5a2a1f";
+  const win=(x,y)=>`<g transform="translate(${x},${y})"><path d="M0 52V18a14 14 0 0 1 28 0V52Z" fill="#cfe3ee" stroke="#e9dcc2" stroke-width="4"/><path d="M14 4V52M0 30H28" stroke="#e9dcc2" stroke-width="3"/></g>`;
+  const chim=(x,top,w=24)=>`<rect x="${x}" y="${top}" width="${w}" height="${250-top}" fill="url(#brick)"/><rect x="${x-3}" y="${top}" width="${w+6}" height="10" fill="${dark}"/><rect x="${x}" y="${top+56}" width="${w}" height="4" fill="${dark}"/>`;
+  return `<svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${st.title} station">
+    <defs><pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#b5543a"/><path d="M0 0H24M0 6H24M12 0V6M0 6V12" stroke="#8f3f2c" stroke-width="1.2" fill="none"/></pattern></defs>
+    ${chim(78,6)}${chim(122,40,22)}${chim(790,70,26)}
+    <rect x="20" y="236" width="280" height="364" fill="url(#brick)"/>
+    <rect x="10" y="224" width="300" height="14" fill="${cream}"/>
+    <rect x="150" y="190" width="62" height="36" fill="url(#brick)"/><rect x="160" y="198" width="42" height="14" fill="#cfe3ee"/><rect x="146" y="184" width="70" height="8" fill="${cream}"/>
+    <rect x="600" y="196" width="280" height="404" fill="url(#brick)"/>
+    <rect x="590" y="184" width="300" height="14" fill="${cream}"/>
+    ${[48,108,168,228].map(x=>win(x,266)).join("")}${[628,688,748,808].map(x=>win(x,240)).join("")}
+    <rect x="620" y="206" width="70" height="22" fill="#f2c230"/><path d="M620 228l22-22h22l-22 22zM664 228l22-22h4v22z" fill="#2b3138" opacity=".8"/>
+    <rect x="290" y="140" width="320" height="460" fill="url(#brick)"/>
+    <rect x="280" y="136" width="340" height="12" fill="${cream}"/>
+    <polygon points="270,138 450,40 630,138" fill="#4a5563"/>
+    <polygon points="270,138 450,40 630,138 612,138 450,58 288,138" fill="#fff" opacity=".12"/>
+    <rect x="270" y="134" width="360" height="8" fill="${c}"/>
+    <circle cx="450" cy="100" r="34" fill="#fff" stroke="${c}" stroke-width="6"/>
+    <g transform="translate(450 100) scale(.9)">${emblem(st.emblem,c)}</g>
+    <rect x="312" y="164" width="276" height="54" rx="8" fill="${c}"/>
+    <rect x="318" y="170" width="264" height="42" rx="5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    <text x="450" y="199" text-anchor="middle" font-size="${st.title.length>10?24:30}" font-weight="800" fill="#fff" letter-spacing="2" font-family="Trebuchet MS,Segoe UI,sans-serif">${st.title.toUpperCase()}</text>
+    ${win(318,250)}${win(522,250)}${win(380,250)}${win(470,250)}
+    <path d="M385 600V430a65 65 0 0 1 130 0V600Z" fill="#2b3138"/><path d="M397 600V432a53 53 0 0 1 106 0V600Z" fill="#a9d6f2"/>
+    <rect x="0" y="352" width="900" height="12" fill="#3b4350"/>
+    ${[40,250,650,860].map(x=>`<rect x="${x-4}" y="364" width="8" height="236" fill="#6b7585"/>`).join("")}
+    <g transform="translate(868 330)"><rect x="0" y="0" width="5" height="270" fill="#4a5563"/><rect x="-8" y="10" width="21" height="48" rx="4" fill="#2b3138"/><circle cx="2.5" cy="22" r="6" fill="#e04b3a"/><circle cx="2.5" cy="46" r="6" fill="#56c271"/></g>
+  </svg>`;
+}
+
+/* ---------- Indian Railways electric locomotive (WAP-7 style) ---------- */
+function locoSVG(){
+  const wheel=(x)=>`<g class="w"><circle cx="${x}" cy="242" r="14" fill="#161d2b"/><circle cx="${x}" cy="242" r="4.5" fill="#8b95a3"/><path d="M${x} 228v28M${x-14} 242h28" stroke="#8b95a3" stroke-width="3"/></g>`;
+  const truck=cx=>`<rect x="${cx-58}" y="224" width="116" height="10" rx="3" fill="#2b3138"/>${[-40,0,40].map(d=>wheel(cx+d)).join("")}`;
+  const panto=x=>`<rect x="${x-12}" y="62" width="26" height="6" rx="2" fill="#6b7585"/><path d="M${x} 62L${x+26} 30L${x+4} 8" fill="none" stroke="#2b3138" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="${x-8}" y="3" width="26" height="5" rx="2" fill="#2b3138"/>`;
+  return `
+    <rect x="0" y="214" width="14" height="7" rx="2" fill="#222"/>
+    ${truck(90)}${truck(250)}
+    <rect x="10" y="208" width="322" height="18" rx="3" fill="#2b3138"/>
+    <rect x="24" y="66" width="262" height="14" rx="4" fill="#cfd6de"/>
+    ${panto(120)}${panto(210)}
+    <path d="M10 210V86q0-8 8-8H296L330 112V210Z" fill="#1f55a6"/>
+    <rect x="24" y="90" width="30" height="22" rx="3" fill="#bfe2f7"/><rect x="262" y="90" width="30" height="22" rx="3" fill="#bfe2f7"/><path d="M300 88H318L328 110H300Z" fill="#bfe2f7"/>
+    ${Array.from({length:10},(_,i)=>`<rect x="${74+i*18}" y="94" width="10" height="68" rx="1" fill="#173f7a"/>`).join("")}
+    <rect x="10" y="168" width="320" height="12" fill="#f3efe2"/><rect x="10" y="180" width="320" height="6" fill="#f2c230"/>
+    <text x="170" y="203" text-anchor="middle" font-size="12" font-weight="800" fill="#f3efe2" letter-spacing="2" font-family="Trebuchet MS,sans-serif">WAP 7 · INDIAN RAILWAYS</text>
+    <circle cx="324" cy="150" r="6" fill="#ffe27a"/><circle cx="324" cy="150" r="16" fill="#ffe27a" opacity=".3"/>
+    <rect x="330" y="194" width="8" height="12" rx="2" fill="#9aa3ad"/>`;
+}
+
+/* ---------- map ---------- */
+const MAPS = {
+  land:{vb:[1000,560], pts:[[120,130],[500,95],[870,150],[840,420],[480,455],[130,415]],
+        lab:[[0,58,"middle"],[0,-42,"middle"],[0,58,"middle"],[0,58,"middle"],[0,-42,"middle"],[0,58,"middle"]],
+        deco:`<ellipse cx="300" cy="285" rx="95" ry="38" fill="#9fd1ee"/><ellipse cx="650" cy="285" rx="60" ry="26" fill="#9fd1ee"/>${[[560,240],[600,255],[720,300],[40,260],[70,285],[930,290],[200,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#8cc47d"/><rect x="${x-2}" y="${y+12}" width="4" height="9" fill="#7a5a3a"/>`).join("")}`},
+  port:{vb:[400,760], pts:[[95,90],[305,190],[100,310],[305,430],[100,550],[305,670]],
+        lab:[[44,6,"start"],[-44,6,"end"],[44,6,"start"],[-44,6,"end"],[44,6,"start"],[-44,6,"end"]],
+        deco:`${[[40,420],[360,300],[200,740],[50,200],[350,560]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="16" fill="#8cc47d"/>`).join("")}<ellipse cx="200" cy="370" rx="40" ry="22" fill="#9fd1ee"/>`},
+};
+function curve(p){ // Catmull-Rom → cubic Bézier
+  let d=`M${p[0]}`;
+  for(let i=0;i<p.length-1;i++){
+    const a=p[i-1]||p[i], b=p[i], c=p[i+1], e=p[i+2]||c;
+    d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+function renderMap(el,{current,animate}){
+  const m = innerWidth<760 && el.parentElement ? MAPS.port : MAPS.land;
+  const [W,H]=m.vb, path=curve(m.pts);
+  const nodes = STATIONS.map((s,i)=>{
+    const [x,y]=m.pts[i], [dx,dy,an]=m.lab[i], done=i<=maxVisited||i===current;
+    return `<g class="node" data-i="${i}" tabindex="0" role="button" aria-label="Go to ${s.title}">
+      ${i===current?`<circle class="ping" cx="${x}" cy="${y}" r="28" fill="${s.color}"/>`:""}
+      <circle class="dot" cx="${x}" cy="${y}" r="27" fill="${done?s.color:"#fff"}" stroke="${s.color}" stroke-width="6"/>
+      <text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="800" fill="${done?"#fff":s.color}" style="stroke:none">${i+1}</text>
+      <text x="${x+dx}" y="${y+dy}" text-anchor="${an}" font-size="${W<500?19:22}" font-weight="800" fill="#1b2a41">${s.title}</text>
+      ${i===current?`<text x="${x+dx}" y="${y+dy+(W<500?20:22)}" text-anchor="${an}" font-size="14" font-weight="700" fill="${s.color}">● you are here</text>`:""}
+    </g>`;}).join("");
+  let marker="";
+  if(animate){
+    marker=`<g><rect x="-20" y="-11" width="40" height="22" rx="6" fill="#1f3a5f"/><rect x="-14" y="-6" width="10" height="9" rx="2" fill="#a9d6f2"/><rect x="2" y="-6" width="10" height="9" rx="2" fill="#a9d6f2"/><rect x="12" y="-5" width="10" height="14" rx="3" fill="#e4572e"/>
+      <animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#route"/></animateMotion></g>`;
+  } else if(current>=0){
+    const [x,y]=m.pts[current];
+    marker=`<g transform="translate(${x+(W<500?0:0)},${y-42})"><rect x="-22" y="-12" width="44" height="24" rx="7" fill="#1f3a5f"/><rect x="-16" y="-7" width="11" height="10" rx="2" fill="#a9d6f2"/><rect x="0" y="-7" width="11" height="10" rx="2" fill="#a9d6f2"/><rect x="12" y="-6" width="11" height="15" rx="3" fill="#e4572e"/></g>`;
+  }
+  el.innerHTML=`<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+    <rect width="${W}" height="${H}" rx="26" fill="#e9f3d6"/>${m.deco}
+    <path id="route" d="${path}" fill="none" stroke="#5b4a3a" stroke-width="20" stroke-dasharray="3 9"/>
+    <path d="${path}" fill="none" stroke="#b9c0c9" stroke-width="12" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="#e9f3d6" stroke-width="6" stroke-linecap="round"/>
+    ${marker}${nodes}</svg>`;
+}
+function drawMaps(){
+  renderMap($("#introMap"),{current:-1,animate:true});
+  renderMap($("#modalMap"),{current:cur});
+}
+function bindMap(el,fn){
+  const hit=e=>{const n=e.target.closest(".node"); if(n) fn(+n.dataset.i)};
+  el.addEventListener("click",hit);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();hit(e)}});
+}
+
+/* ---------- rendering the current station ---------- */
+function setAccent(st){ $("#scene").style.setProperty("--accent",st.color); $(".screen").style.setProperty("--accent",st.color); }
+function showStation(){
+  const st=STATIONS[cur];
+  setAccent(st);
+  $("#building").innerHTML=buildingSVG(st);
+  $("#num").textContent=`STATION ${String(cur+1).padStart(2,"0")} / ${String(N).padStart(2,"0")}${st.place?" · "+st.place.toUpperCase():""}`;
+  $("#title").textContent=st.title;
+  $("#rake").textContent=st.title.toUpperCase();
+  $("#rake2").textContent=`STN ${cur+1} / ${N}`;
+  $("#ctaSub").textContent=st.title;
+  $("#body").innerHTML=st.render();
+  $("#body").scrollTop=0;
+}
+function updateNav(){
+  $("#prev").disabled = cur<=0;
+  $("#next").disabled = cur>=N-1;
+  $("#prevLabel").textContent = cur>0 ? STATIONS[cur-1].title : "";
+  $("#nextLabel").textContent = cur>=0 && cur<N-1 ? STATIONS[cur+1].title : (cur===N-1?"End of the line":"");
+  $("#prev").title = cur>0 ? "Back to "+STATIONS[cur-1].title : "";
+  $("#next").title = cur<N-1 ? "Next: "+STATIONS[cur+1].title : "End of the line";
+  renderMap($("#modalMap"),{current:cur});
+}
+
+/* ---------- travelling ---------- */
+const train=$("#train");
+const anim=(el,kf,o)=>el.animate(kf,{fill:"both",...o,duration:reduce?1:o.duration}).finished;
+async function travel(i,first=false){
+  if(busy||i===cur||i<0||i>=N) return;
+  busy=true;
+  closeInfo(); $("#cta").disabled=true;
+  const dir = i>cur?1:-1, off=()=>innerWidth+train.offsetWidth;
+  const lane=$(".lane"); lane.classList.add("moving");
+  if(!first){
+    $("#ctaSub").textContent="moving…";
+    $("#rake").textContent=("Next: "+STATIONS[i].title).toUpperCase();
+    await anim(train,[{transform:"translateX(0)"},{transform:`translateX(${dir*off()}px)`}],{duration:1000,easing:"cubic-bezier(.55,0,.9,.5)"});
+  }
+  cur=i; maxVisited=Math.max(maxVisited,cur);
+  showStation(); updateNav();
+  $("#building").animate([{opacity:0,transform:`translateX(calc(-50% + ${dir*70}px))`},{opacity:1,transform:"translateX(-50%)"}],{duration:reduce?1:900,easing:"ease-out"});
+  await anim(train,[{transform:`translateX(${-dir*off()}px)`},{transform:"translateX(0)"}],{duration:first?2000:1800,easing:"cubic-bezier(.1,.65,.25,1)"});
+  train.getAnimations().forEach(a=>a.cancel());
+  lane.classList.remove("moving");
+  $("#cta").disabled=false;
+  busy=false;
+}
+
+/* ---------- wiring ---------- */
+function start(){
+  $("#intro").classList.add("out");
+  $("#openMap").classList.remove("hidden");
+  setTimeout(()=>$("#intro").classList.add("hidden"),650);
+  // hide train off-screen right away so it can roll in
+  train.style.transform="translateX(-120vw)";
+  requestAnimationFrame(()=>{ train.style.transform=""; travel(0,true); });
+}
+function openMap(){ renderMap($("#modalMap"),{current:cur}); $("#modal").classList.remove("hidden"); $("#closeMap").focus(); }
+function closeMap(){ $("#modal").classList.add("hidden"); }
+function openInfo(){ if(busy||cur<0) return; $("#infoModal").classList.remove("hidden"); $("#body").scrollTop=0; $("#closeInfo").focus(); }
+function closeInfo(){ $("#infoModal").classList.add("hidden"); }
+
+$("#start").onclick=start;
+$("#prev").onclick=()=>travel(cur-1);
+$("#next").onclick=()=>travel(cur+1);
+$("#openMap").onclick=openMap;
+$("#brand").onclick=()=>{ if(cur<0) start(); else travel(0); };
+$("#closeMap").onclick=closeMap;
+$("#cta").onclick=openInfo;
+$("#closeInfo").onclick=closeInfo;
+$("#infoModal").addEventListener("click",e=>{if(e.target.id==="infoModal")closeInfo()});
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeMap()});
+bindMap($("#modalMap"),i=>{closeMap(); travel(i)});
+bindMap($("#introMap"),()=>{ if(cur<0) start(); });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ closeMap(); closeInfo(); }
+  if(cur<0) { if(e.key==="Enter") start(); return; }
+  if(!$("#modal").classList.contains("hidden")) return;
+  if(e.key==="ArrowRight") travel(cur+1);
+  if(e.key==="ArrowLeft") travel(cur-1);
+  if(e.key.toLowerCase()==="m") openMap();
+});
+addEventListener("resize",()=>{ drawMaps(); });
+
+/* initial paint */
+$(".loco").innerHTML=locoSVG();
+$("#building").innerHTML=buildingSVG(STATIONS[0]);
+setAccent(STATIONS[0]);
+$("#rake").textContent="PORTFOLIO EXPRESS"; $("#rake2").textContent="ALL ABOARD"; $("#ctaSub").textContent="to begin";
+updateNav(); drawMaps();
+</script>
 </body>
 </html>
