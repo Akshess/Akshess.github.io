@@ -242,6 +242,46 @@
     .screen-body{font-size:14px}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---------- refreshed cool, clean visual system ---------- */
+  :root{
+    --ink:#172b46; --paper:#f7fbff; --navy:#173f68; --screen:#f8fbff;
+    --red:#2878b8; --accent:#2878b8;
+  }
+  .scene{background:var(--sky,linear-gradient(180deg,#8fc8ee 0%,#d9effb 58%,#eaf5f8 100%))}
+  .intro{background:linear-gradient(180deg,#3289c9 0%,#8dc9ed 58%,#dceef5 100%)}
+  .info-card.screen{
+    background:rgba(250,253,255,.97); color:#172b46;
+    border:1px solid rgba(45,105,153,.22); border-radius:20px;
+    box-shadow:0 18px 55px rgba(21,55,86,.22), inset 0 5px 0 var(--accent);
+    backdrop-filter:blur(16px);
+  }
+  #infoModal{background:rgba(20,48,73,.16);backdrop-filter:blur(2px)}
+  .screen-head{border-bottom:1px solid #dce8f2}
+  .screen-head .num{color:#71849a}
+  .screen-head h2{color:#1c527f}
+  .screen-head .close{background:#e7f1f8;color:#244c70;border:1px solid #c9dceb;box-shadow:none}
+  .screen-head .close:hover{background:#d7e9f5}
+  .screen-body{color:#243b53;scrollbar-color:#a9c6dc transparent}
+  .screen-body h3{color:#1c527f}
+  .screen-body p{color:#435970}
+  .screen-body a{color:#176ca8}
+  .chips span{background:#edf5fa;border:1px solid #d8e7f1;color:#29445e}
+  .chips span b{color:#176ca8}
+  .tl article::before{box-shadow:0 0 0 4px #f8fbff}
+  .tl ul{color:#435970}
+  .card{background:#f0f6fa;border:1px solid #d9e6ef;color:#29445e}
+  .card a{color:#176ca8}
+  .stats div{background:#edf4f9;border:1px solid #d8e5ee}
+  .stats b{color:#176ca8}
+  .stats span{color:#657b91}
+  details summary{color:#176ca8}
+  .links a{background:#f0f6fa;border:1px solid #d9e6ef;color:#24445f}
+  .links small{color:#71849a}
+  .led{background:#17324b;color:#d8efff;border-color:#294e6d;text-shadow:none;box-shadow:0 4px 14px #17324b33}
+  .nav{background:#2878b8}
+  .map-btn,.icon-btn{background:#173f68}
+  @media(max-width:760px){.info-card.screen{max-height:calc(100dvh - 112px);width:100%;}}
 </style>
 </head>
 <body class="on-intro">
@@ -2285,7 +2325,8 @@ async function travel(i,first=false){
   $("#cta").disabled=false; $("#ctaSub").textContent=to.title; setBoard();
   announce("WELCOME TO "+to.halt.toUpperCase()+" · "+(touch?"TAP":"PRESS")+" THE BUTTON ON THE COACH TO OPEN "+to.title.toUpperCase());
   busy=false;
-  if(first) setTimeout(()=>{ if(!busy && cur===0) openInfo(); },900);
+  // Every completed arrival opens that station's details, just like the About stop.
+  setTimeout(()=>{ if(!busy && cur===i) openInfo(); },450);
 }
 
 /* ---------- wiring ---------- */
